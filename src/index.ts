@@ -25,6 +25,8 @@ export {
   assertFileSizeLimit,
   assertRowLimit,
   assertColumnLimit,
+  assertZipUncompressedSize,
+  assertBufferSecurity,
 } from "./security/index.js";
 export {
   isLegacyXlsMagicBytes,

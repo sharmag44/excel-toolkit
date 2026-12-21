@@ -7,7 +7,8 @@ import type {
   ExcelInput,
   SheetWriteDefinition,
 } from "../core/types.js";
-import { ExcelFileError, ExcelParseError } from "../errors/index.js";
+import { ExcelError, ExcelFileError, ExcelParseError } from "../errors/index.js";
+import { assertBufferSecurity } from "../security/index.js";
 import type {
   EngineWorkbook,
   EngineWorksheet,
@@ -105,9 +106,12 @@ export class ExcelJSAdapter implements ExcelEngineAdapter {
       if (typeof input === "string") {
         await workbook.xlsx.readFile(input);
       } else if (Buffer.isBuffer(input)) {
+        assertBufferSecurity(input);
         await workbook.xlsx.load(input as unknown as ExcelJS.Buffer);
       } else if (input instanceof Uint8Array) {
-        await workbook.xlsx.load(Buffer.from(input) as unknown as ExcelJS.Buffer);
+        const buf = Buffer.from(input);
+        assertBufferSecurity(buf);
+        await workbook.xlsx.load(buf as unknown as ExcelJS.Buffer);
       } else if (input instanceof Readable) {
         await workbook.xlsx.read(input);
       } else {
@@ -116,7 +120,7 @@ export class ExcelJSAdapter implements ExcelEngineAdapter {
         });
       }
     } catch (cause) {
-      if (cause instanceof ExcelFileError) {
+      if (cause instanceof ExcelError) {
         throw cause;
       }
       const err = cause as NodeJS.ErrnoException;

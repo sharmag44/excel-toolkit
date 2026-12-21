@@ -1,8 +1,16 @@
 {
   "name": "excel-toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A high-performance, type-safe, streaming-first Excel processing toolkit built on top of ExcelJS for Node.js.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sharmag44/excel-toolkit.git"
+  },
+  "homepage": "https://github.com/sharmag44/excel-toolkit#readme",
+  "bugs": {
+    "url": "https://github.com/sharmag44/excel-toolkit/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -83,7 +91,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "dependencies": {
     "exceljs": "^4.4.0"
