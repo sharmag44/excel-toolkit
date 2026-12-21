@@ -113,43 +113,86 @@ export async function* streamRows(
     styles: "ignore",
   });
 
-  let sheetIndex = 0;
-  for await (const worksheetReader of reader) {
-    sheetIndex++;
-    const matchesSheet =
-      typeof sheet === "number"
-        ? sheetIndex === sheet
-        : (worksheetReader as unknown as { name?: string }).name === sheet;
+  try {
+    let sheetIndex = 0;
+    for await (const worksheetReader of reader) {
+      sheetIndex++;
+      const matchesSheet =
+        typeof sheet === "number"
+          ? sheetIndex === sheet
+          : (worksheetReader as unknown as { name?: string }).name === sheet;
 
-    if (!matchesSheet) {
-      continue;
+      if (!matchesSheet) {
+        continue;
+      }
+
+      let headers: string[] | null = null;
+      let rowNumber = 0;
+
+      for await (const row of worksheetReader) {
+        if (signal?.aborted) {
+          throw new ExcelStreamError("Streaming aborted by AbortSignal", {
+            code: "STREAM_ERROR",
+          });
+        }
+
+        rowNumber++;
+        const values = extractRowValues(row.values, trimValues);
+        if (rowNumber < headerRow) continue;
+
+        if (rowNumber === headerRow) {
+          assertColumnLimit(values.length);
+          headers = values.map((v, idx) =>
+            v !== null && v !== undefined && String(v).length > 0
+              ? String(v)
+              : `column_${idx + 1}`,
+          );
+          continue;
+        }
+
+        if (!headers) continue;
+        if (values.length === 0) continue;
+
+        const obj: ExcelRowObject = {};
+        for (let i = 0; i < headers.length; i++) {
+          obj[headers[i]!] = i < values.length ? (values[i] ?? null) : null;
+        }
+        yield obj;
+      }
+
+      // Stop after processing the matching sheet
+      break;
+    }
+  } catch (err) {
+    // ExcelJS WorkbookReader intermittently throws when xl/worksheets/sheet1.xml
+    // precedes xl/workbook.xml in the ZIP stream. Fall back to full load cleanly.
+    const isSheetOrderBug =
+      err instanceof TypeError && err.message.includes("reading 'sheets'");
+    if (!isSheetOrderBug || typeof input !== "string") {
+      throw err;
     }
 
-    let headers: string[] | null = null;
-    let rowNumber = 0;
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.readFile(input);
+    const ws = wb.getWorksheet(sheet);
+    if (!ws) return;
 
-    for await (const row of worksheetReader) {
+    const headerValues = extractRowValues(ws.getRow(headerRow).values, true);
+    assertColumnLimit(headerValues.length);
+    const headers = headerValues.map((v, idx) =>
+      v !== null && v !== undefined && String(v).length > 0
+        ? String(v)
+        : `column_${idx + 1}`,
+    );
+
+    const rowCount = ws.rowCount;
+    for (let r = headerRow + 1; r <= rowCount; r++) {
       if (signal?.aborted) {
         throw new ExcelStreamError("Streaming aborted by AbortSignal", {
           code: "STREAM_ERROR",
         });
       }
-
-      rowNumber++;
-      const values = extractRowValues(row.values, trimValues);
-      if (rowNumber < headerRow) continue;
-
-      if (rowNumber === headerRow) {
-        assertColumnLimit(values.length);
-        headers = values.map((v, idx) =>
-          v !== null && v !== undefined && String(v).length > 0
-            ? String(v)
-            : `column_${idx + 1}`,
-        );
-        continue;
-      }
-
-      if (!headers) continue;
+      const values = extractRowValues(ws.getRow(r).values, trimValues);
       if (values.length === 0) continue;
 
       const obj: ExcelRowObject = {};
@@ -158,9 +201,6 @@ export async function* streamRows(
       }
       yield obj;
     }
-
-    // Stop after processing the matching sheet
-    break;
   }
 }
 
@@ -172,7 +212,7 @@ export class StreamPipeline {
   constructor(
     private readonly input: ExcelInput,
     private readonly options: StreamOptions = {},
-  ) {}
+  ) { }
 
   validate(schema: ValidationSchema): this {
     this.schema = schema;
