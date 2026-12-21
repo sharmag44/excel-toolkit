@@ -1,0 +1,12 @@
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Excel Toolkit logo">
+  <rect x="23" y="5" width="50" height="69" rx="7" fill="#107c41" />
+  <rect x="30" y="14" width="35" height="51" rx="2" fill="#e6f4eb" />
+  <path d="M30 24 H65" stroke="#7bb89a" stroke-width="1" />
+  <path d="M30 33 H65" stroke="#7bb89a" stroke-width="1" />
+  <path d="M30 42 H65" stroke="#7bb89a" stroke-width="1" />
+  <path d="M30 51 H65" stroke="#7bb89a" stroke-width="1" />
+  <path d="M30 60 H65" stroke="#7bb89a" stroke-width="1" />
+  <path d="M42 14 V65 M54 14 V65" stroke="#7bb89a" />
+  <rect x="5" y="21" width="39" height="39" rx="5" fill="#185c37" />
+  <path d="M16 32 L32 49 M32 32 L16 49" stroke="white" stroke-width="5" />
+</svg>

@@ -79,6 +79,7 @@
   },
   "files": [
     "dist",
+    "assets",
     "README.md",
     "LICENSE"
   ],
@@ -113,12 +114,25 @@
   },
   "keywords": [
     "excel",
-    "exceljs",
     "xlsx",
+    "exceljs",
+    "excel-toolkit",
+    "spreadsheet",
+    "excel-reader",
+    "excel-writer",
+    "excel-parser",
+    "excel-generator",
+    "excel-automation",
+    "json-to-excel",
+    "excel-to-json",
     "csv",
     "streaming",
-    "validation",
+    "data-transformation",
+    "data-validation",
     "typescript",
-    "nodejs"
+    "nodejs",
+    "report-generator",
+    "bulk-import",
+    "bulk-export"
   ]
 }
