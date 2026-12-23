@@ -3,7 +3,7 @@ import ExcelJS from "exceljs";
 import { unwrapCellValue } from "../core/cell-unwrapper.js";
 import type { CellPrimitive, ExcelInput, ExcelRowObject } from "../core/types.js";
 import { ExcelStreamError } from "../errors/index.js";
-import { assertColumnLimit } from "../security/index.js";
+import { assertColumnLimit, assertRowLimit } from "../security/index.js";
 import {
   validateRows,
   type ValidationIssue,
@@ -266,6 +266,7 @@ export class StreamPipeline {
 
     for await (const row of streamRows(this.input, this.options)) {
       processed++;
+      assertRowLimit(processed);
       batch.push(row);
       if (batch.length >= batchSize) {
         await flush();

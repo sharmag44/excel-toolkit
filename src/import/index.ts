@@ -4,7 +4,6 @@ import { stat } from "node:fs/promises";
 import type { ExcelInput, ExcelRowObject } from "../core/types.js";
 import {
   assertFileSizeLimit,
-  assertRowLimit,
   assertXlsxSignature,
 } from "../security/index.js";
 import { streamExcel } from "../streaming/index.js";
@@ -103,10 +102,6 @@ export async function importExcel(
   if (schema) {
     pipeline.validate(schema);
   }
-
-  pipeline.onProgress(({ processed }) => {
-    assertRowLimit(processed);
-  });
 
   if (!dryRun && onValidBatch) {
     pipeline.onBatch(async (rows) => {

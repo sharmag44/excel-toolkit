@@ -41,6 +41,29 @@ describe("Production Hardening", () => {
     expect(res.data).toEqual([]);
   });
 
+  it("enforces maxRows before dispatching a batch in Excel.import()", async () => {
+    const buffer = await Excel.writeBuffer({
+      sheet: "Rows",
+      data: [{ id: 1 }, { id: 2 }, { id: 3 }],
+    });
+    Excel.configure({ security: { maxRows: 2 } });
+
+    const receivedBatches: unknown[][] = [];
+    await expect(
+      Excel.import(buffer, {
+        batchSize: 2,
+        onValidBatch: (rows) => {
+          receivedBatches.push(rows.map((r) => r.id));
+        },
+      }),
+    ).rejects.toMatchObject({
+      code: "LIMIT_EXCEEDED",
+    });
+
+    // Only the first batch [1, 2] may have been dispatched; [3] must never be sent
+    expect(receivedBatches).toEqual([[1, 2]]);
+  });
+
   it("exports CSV buffer with BOM, quoting, and formula sanitization", async () => {
     const buf = await Excel.writeCsvBuffer({
       data: [
