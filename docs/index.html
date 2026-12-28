@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Excel Toolkit — Fast, Type-Safe Excel Processing for Node.js</title>
+    <meta
+      name="description"
+      content="A high-performance, type-safe, streaming-first Excel automation and data processing toolkit built on top of ExcelJS for Node.js (ESM + CJS)."
+    />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">
+          <img src="./logo.svg" alt="Excel Toolkit logo" width="30" height="30" />
+          <span>excel-toolkit</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#examples">Examples</a>
+          <a href="#api">API</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="https://www.npmjs.com/package/excel-toolkit" target="_blank" rel="noreferrer">npm</a>
+          <a href="https://github.com/sharmag44/excel-toolkit" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="badge">v0.1.4 · ESM + CJS · TypeScript · MIT</div>
+          <h1>Read. Write. Transform.<br />Validate. Stream. Generate.</h1>
+          <p class="subtitle">
+            A high-performance, type-safe, streaming-first Excel processing toolkit built on top of
+            <code>exceljs</code> for Node.js, Express, NestJS, and Next.js.
+          </p>
+
+          <div class="install-box">
+            <code id="install-cmd">npm install excel-toolkit</code>
+            <button class="copy-btn" data-copy-target="install-cmd" type="button">Copy</button>
+          </div>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#examples">Quick Start</a>
+            <a class="btn btn-secondary" href="https://github.com/sharmag44/excel-toolkit" target="_blank" rel="noreferrer">View on GitHub</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <h2>Why Excel Toolkit?</h2>
+          <p class="section-lead">Stop repeating boilerplate around <code>exceljs</code> for imports, validation, streaming, and reports.</p>
+          <div class="grid">
+            <article class="card">
+              <h3>Single-Pass Transforms</h3>
+              <p>Chain <code>.filter()</code>, <code>.map()</code>, <code>.rename()</code>, <code>.select()</code>, and <code>.normalize()</code> in one fused pass with zero intermediate arrays.</p>
+            </article>
+            <article class="card">
+              <h3>Pre-Compiled Validation</h3>
+              <p>Validate 100k rows in ~24 ms with typed rules (<code>email</code>, <code>number</code>, <code>enum</code>, <code>pattern</code>, <code>custom</code>) and structured error reports.</p>
+            </article>
+            <article class="card">
+              <h3>Streaming-First I/O</h3>
+              <p>Process large workbooks with bounded memory via <code>Excel.stream()</code>, <code>Excel.rows()</code>, streaming <code>Excel.import()</code>, and <code>AbortSignal</code>.</p>
+            </article>
+            <article class="card">
+              <h3>Backend Import Pipeline</h3>
+              <p>Built-in <code>Excel.import()</code> with SHA-256 <code>contentHash</code>, <code>dryRun</code>, batched <code>onValidBatch</code>, and downloadable error <code>.xlsx</code> reports.</p>
+            </article>
+            <article class="card">
+              <h3>Reports, Editor &amp; Templates</h3>
+              <p>Create themed reports with formulas and totals, edit existing workbooks, and render <code>{{key}}</code> / <code>{{items[].field}}</code> templates.</p>
+            </article>
+            <article class="card">
+              <h3>Security by Default</h3>
+              <p>Configurable file size, ZIP uncompressed size (Central Directory scan), row/column limits, magic-byte checks, and CSV formula escaping.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="examples" class="section section-alt">
+        <div class="container">
+          <h2>Quick Start Examples</h2>
+          <div class="tabs" role="tablist" aria-label="Code examples">
+            <button class="tab active" data-tab="import" type="button" role="tab">Backend Import</button>
+            <button class="tab" data-tab="transform" type="button" role="tab">Transform</button>
+            <button class="tab" data-tab="stream" type="button" role="tab">Streaming</button>
+            <button class="tab" data-tab="report" type="button" role="tab">Report &amp; CSV</button>
+          </div>
+
+          <div class="code-panel active" data-panel="import">
+            <button class="copy-btn copy-code" data-copy-target="code-import" type="button">Copy</button>
+            <pre><code id="code-import">import { Excel } from "excel-toolkit";
+
+const result = await Excel.import(req.file.buffer, {
+  schema: {
+    name: { type: "string", required: true },
+    email: { type: "email", required: true },
+    salary: { type: "number", min: 0 },
+  },
+  batchSize: 500,
+  dryRun: false,
+  errorReport: true,
+  onValidBatch: async (rows) => {
+    await db.employees.insertMany(rows);
+  },
+});</code></pre>
+          </div>
+
+          <div class="code-panel" data-panel="transform">
+            <button class="copy-btn copy-code" data-copy-target="code-transform" type="button">Copy</button>
+            <pre><code id="code-transform">const processed = await Excel.from("employees.xlsx")
+  .sheet("Employees")
+  .filter((row) => Number(row.salary) > 30000)
+  .rename({ name: "employeeName" })
+  .map((row) => ({ ...row, annualSalary: Number(row.salary) * 12 }))
+  .sort("salary", "desc")
+  .distinct("email")
+  .toArray();</code></pre>
+          </div>
+
+          <div class="code-panel" data-panel="stream">
+            <button class="copy-btn copy-code" data-copy-target="code-stream" type="button">Copy</button>
+            <pre><code id="code-stream">await Excel.stream("large-data.xlsx", {
+  batchSize: 1000,
+  signal: abortController.signal,
+})
+  .validate(schema)
+  .onBatch(async (rows) => {
+    await db.insertMany(rows);
+  })
+  .onProgress(({ processed }) => {
+    console.log(`Processed ${processed} rows`);
+  })
+  .run();</code></pre>
+          </div>
+
+          <div class="code-panel" data-panel="report">
+            <button class="copy-btn copy-code" data-copy-target="code-report" type="button">Copy</button>
+            <pre><code id="code-report">// Themed XLSX report
+await Excel.report()
+  .title("Monthly Sales Report")
+  .sheet("Sales")
+  .data(sales)
+  .theme("professional")
+  .autoWidth()
+  .freezeHeader()
+  .autoFilter()
+  .totals({ revenue: "sum" })
+  .save("sales-report.xlsx");
+
+// Direct CSV export
+const csvBuffer = await Excel.writeCsvBuffer({
+  data: sales,
+  bom: true,
+});</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="api" class="section">
+        <div class="container">
+          <h2>API Reference</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Purpose</th>
+                  <th>Mode</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Excel.read(input, opts?)</code></td><td>Read <code>.xlsx</code> from path, <code>Buffer</code>, <code>Uint8Array</code>, or stream</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.write(path, opts)</code></td><td>Write single or multi-sheet <code>.xlsx</code> to disk</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.writeBuffer(opts)</code></td><td>Generate <code>.xlsx</code> <code>Buffer</code> for HTTP downloads</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.writeCsv(path, opts)</code></td><td>Write CSV directly to disk with optional BOM</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.writeCsvBuffer(opts)</code></td><td>Generate CSV <code>Buffer</code> with formula guard</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.from(source)</code></td><td>Chainable transformation pipeline</td><td>Single-pass fused</td></tr>
+                <tr><td><code>Excel.validate(rows, schema)</code></td><td>Pre-compiled schema validation</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.stream(input, opts?)</code></td><td>Batched streaming reader with validation &amp; progress</td><td>Streaming</td></tr>
+                <tr><td><code>Excel.rows(input, opts?)</code></td><td>Async iterator (<code>for await...of</code>) over rows</td><td>Streaming</td></tr>
+                <tr><td><code>Excel.import(input, opts?)</code></td><td>Upload pipeline with hash, <code>dryRun</code>, and error report</td><td>Streaming</td></tr>
+                <tr><td><code>Excel.convert(in, out, opts?)</code></td><td>Convert <code>XLSX ↔ JSON ↔ CSV</code> with warnings</td><td>Streaming (from XLSX)</td></tr>
+                <tr><td><code>Excel.report()</code></td><td>Fluent themed report builder with totals</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.open(input)</code></td><td>Edit cells, formulas, and rows in existing workbooks</td><td>In-memory</td></tr>
+                <tr><td><code>Excel.template(input)</code></td><td>Render <code>{{key}}</code> and <code>{{items[].field}}</code> templates</td><td>In-memory</td></tr>
+                <tr><td><code>readLegacyXls(input)</code></td><td>Read legacy <code>.xls</code> via optional peer <code>xlsx</code></td><td>Optional</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="benchmarks" class="section section-alt">
+        <div class="container">
+          <h2>100,000-Row Benchmarks</h2>
+          <p class="section-lead">Measured locally on <code>employees-100k.xlsx</code> (3.16 MB, 5 columns) using <code>node benchmarks/test-all-phases-100k.mjs</code>.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>Time</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Excel.from()</code> (fused transform)</td><td><strong>12 ms</strong></td><td>Single-pass over 100k rows</td></tr>
+                <tr><td><code>Excel.validate()</code></td><td><strong>24 ms</strong></td><td>Pre-compiled schema rules</td></tr>
+                <tr><td><code>Excel.stream()</code> + validate</td><td><strong>1,745 ms</strong></td><td>~57k rows/s, 20 batches</td></tr>
+                <tr><td><code>Excel.import()</code> (dryRun + hash + errorReport)</td><td><strong>1,996 ms</strong></td><td>Streaming + security guards</td></tr>
+                <tr><td><code>Excel.convert()</code> XLSX → JSON</td><td><strong>2,727 ms</strong></td><td>Streaming write</td></tr>
+                <tr><td><code>Excel.convert()</code> XLSX → CSV</td><td><strong>3,045 ms</strong></td><td>Streaming write + formula guard</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>MIT License © <a href="https://github.com/sharmag44" target="_blank" rel="noreferrer">sharmag44</a></span>
+        <span>Built on <code>exceljs</code> · Zero bloat</span>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
